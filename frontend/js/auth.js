@@ -2,6 +2,7 @@
 const API_BASE_URL = 'http://localhost:8000';  // Update this with your backend URL
 const LOGIN_ENDPOINT = `${API_BASE_URL}/login`;
 const SIGNUP_ENDPOINT = `${API_BASE_URL}/signup`;
+const LOGOUT_ENDPOINT = `${API_BASE_URL}/logout`;
 
 // Token management
 const TOKEN_KEY = 'mindful_ai_token';
@@ -134,7 +135,22 @@ function showError(message) {
 }
 
 // Logout function
-export function logout() {
+export async function logout() {
+    const token = getToken();
+    if (token) {
+        try {
+            await fetch(LOGOUT_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ access_token: token })
+            });
+        } catch (error) {
+            console.error('Logout error:', error);
+        }
+    }
     removeToken();
     window.location.href = 'login.html';
 } 

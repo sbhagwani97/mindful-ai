@@ -1,5 +1,5 @@
 # Use Python 3.11 slim image as base
-FROM python:3.11.8-bookworm
+FROM python:3.11-slim
 
 # Set working directory
 WORKDIR /app
@@ -24,8 +24,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy project files
-COPY backend/ ./backend/
-COPY mindful_ai.db .
+COPY . .
 
 # Expose port
 EXPOSE 8000
