@@ -7,9 +7,11 @@ import jwt
 from datetime import datetime, timedelta, timezone
 from backend.database.database import (
     init_db, get_user, create_user, 
-    set_user_login_status, is_user_logged_in
+    set_user_login_status, is_user_logged_in,
+    User
 )
 from contextlib import asynccontextmanager
+from backend.config_util.config_util import Config
 
 # Token blacklist to store invalidated tokens
 token_blacklist: Set[str] = set()
@@ -25,17 +27,13 @@ app = FastAPI(lifespan=lifespan)
 # Enable CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, replace with your frontend domain
+    allow_origins=Config.get_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Secret key for JWT
-SECRET_KEY = "your-secret-key"  # In production, use a secure secret key
-ALGORITHM = "HS256"
-
-class User(BaseModel):
+class UserCreate(BaseModel):
     username: str
     password: str
 
@@ -48,13 +46,13 @@ class LogoutRequest(BaseModel):
 
 def create_access_token(data: dict):
     to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + timedelta(minutes=30)
+    expire = datetime.now(timezone.utc) + timedelta(minutes=Config.get_jwt_expire_minutes())
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, Config.get_jwt_secret_key(), algorithm=Config.get_jwt_algorithm())
     return encoded_jwt
 
 @app.post("/signup", response_model=Token)
-async def signup(user: User):
+async def signup(user: UserCreate):
     # Check if user already exists
     existing_user = get_user(user.username)
     if existing_user:
@@ -71,7 +69,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
 async def verify_token(token: str = Depends(oauth2_scheme)):
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, Config.get_jwt_secret_key(), algorithms=[Config.get_jwt_algorithm()])
         username = payload.get("sub")
         if not username or not is_user_logged_in(username):
             raise HTTPException(status_code=401, detail="Invalid or expired token")
@@ -82,10 +80,10 @@ async def verify_token(token: str = Depends(oauth2_scheme)):
         raise HTTPException(status_code=401, detail="Could not validate token")
 
 @app.post("/login", response_model=Token)
-async def login(user: User):
+async def login(user: UserCreate):
     # Get user from database
     db_user = get_user(user.username)
-    if not db_user or db_user[1] != user.password:
+    if not db_user or db_user.password != user.password:
         raise HTTPException(status_code=401, detail="Incorrect username or password")
     
     # Set user as logged in
