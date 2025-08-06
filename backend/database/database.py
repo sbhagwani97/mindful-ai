@@ -5,11 +5,19 @@ from datetime import datetime, timedelta
 import os
 from contextlib import contextmanager
 from backend.config_util.config_util import Config
+import hashlib
+import secrets
 
 # Create SQLAlchemy engine
-engine = create_engine(Config.get_database_url())
+database_url = Config.get_database_url()
+connect_args = {"check_same_thread": False} if "sqlite" in database_url else {}
+engine = create_engine(database_url, connect_args=connect_args)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
+
+# Password hashing configuration
+SALT_LENGTH = 32
+ITERATIONS = 100000
 
 # Models
 class User(Base):
@@ -45,10 +53,29 @@ def get_user(username):
     with get_db() as db:
         return db.query(User).filter(User.username == username).first()
 
+def hash_password(password: str) -> str:
+    """Hash a password using PBKDF2 with SHA-256"""
+    salt = secrets.token_bytes(SALT_LENGTH)
+    password_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, ITERATIONS)
+    # Store salt + hash as hex string
+    return salt.hex() + ':' + password_hash.hex()
+
+def verify_password(plain_password: str, stored_password: str) -> bool:
+    """Verify a password against stored hash"""
+    try:
+        salt_hex, hash_hex = stored_password.split(':')
+        salt = bytes.fromhex(salt_hex)
+        stored_hash = bytes.fromhex(hash_hex)
+        password_hash = hashlib.pbkdf2_hmac('sha256', plain_password.encode('utf-8'), salt, ITERATIONS)
+        return password_hash == stored_hash
+    except (ValueError, AttributeError):
+        return False
+
 def create_user(username, password):
     with get_db() as db:
         try:
-            user = User(username=username, password=password)
+            hashed_password = hash_password(password)
+            user = User(username=username, password=hashed_password)
             db.add(user)
             db.commit()
             return True

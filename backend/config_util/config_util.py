@@ -9,7 +9,7 @@ class Config:
     # Database configuration
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL",
-        "postgresql://postgres:postgres@localhost:5432/mindful_ai"
+        "sqlite:///./mindful_ai.db"
     )
 
     # JWT configuration
@@ -25,7 +25,7 @@ class Config:
     # CORS configuration
     CORS_ORIGINS: list = os.getenv(
         "CORS_ORIGINS",
-        "http://localhost,http://localhost:80,http://localhost:8080"
+        "http://localhost,http://localhost:80,http://localhost:8080,http://localhost:8001"
     ).split(",")
 
     # Server configuration

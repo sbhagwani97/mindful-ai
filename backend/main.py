@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from backend.database.database import (
     init_db, get_user, create_user, 
     set_user_login_status, is_user_logged_in,
-    User
+    verify_password, User
 )
 from contextlib import asynccontextmanager
 from backend.config_util.config_util import Config
@@ -27,7 +27,7 @@ app = FastAPI(lifespan=lifespan)
 # Enable CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=Config.get_cors_origins(),
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -83,7 +83,7 @@ async def verify_token(token: str = Depends(oauth2_scheme)):
 async def login(user: UserCreate):
     # Get user from database
     db_user = get_user(user.username)
-    if not db_user or db_user.password != user.password:
+    if not db_user or not verify_password(user.password, db_user.password):
         raise HTTPException(status_code=401, detail="Incorrect username or password")
     
     # Set user as logged in

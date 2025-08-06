@@ -3,6 +3,5 @@ uvicorn
 pyjwt
 python-multipart
 sqlalchemy
-psycopg2-binary
 alembic
 python-dotenv
