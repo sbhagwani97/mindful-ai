@@ -1,5 +1,6 @@
-// API endpoints
-const API_BASE_URL = 'http://localhost:8000';  // Update this with your backend URL
+// API endpoints - use config for consistency
+import { API_URL } from './config.js';
+const API_BASE_URL = API_URL;
 const LOGIN_ENDPOINT = `${API_BASE_URL}/login`;
 const SIGNUP_ENDPOINT = `${API_BASE_URL}/signup`;
 const LOGOUT_ENDPOINT = `${API_BASE_URL}/logout`;
@@ -55,7 +56,9 @@ export function setupLoginForm() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
+                credentials: 'include',
                 body: JSON.stringify({ username, password }),
             });
 

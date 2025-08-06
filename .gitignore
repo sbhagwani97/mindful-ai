@@ -4,7 +4,6 @@ __pycache__/
 *$py.class
 *.so
 .Python
-.env
 .venv/
 venv/
 ENV/
@@ -37,4 +36,5 @@ Thumbs.db
 
 # Docker
 .docker/
-docker-compose.override.yml 
+docker-compose.override.yml
+CLAUDE.md
