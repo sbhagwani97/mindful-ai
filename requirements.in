@@ -5,3 +5,7 @@ python-multipart
 sqlalchemy
 alembic
 python-dotenv
+passlib[bcrypt]
+langchain
+langchain-openai
+together

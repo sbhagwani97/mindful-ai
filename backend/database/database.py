@@ -35,6 +35,17 @@ class BlacklistedToken(Base):
     token = Column(Text, primary_key=True)
     blacklisted_at = Column(DateTime, default=datetime.utcnow)
 
+class MindfulnessSession(Base):
+    __tablename__ = "mindfulness_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=False)  # Simple storage of user ID for segregation
+    session_type = Column(String)  # 'meditation' or 'reflection'
+    user_input = Column(Text)
+    ai_response = Column(Text)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 # Initialize database
 def init_db():
     Base.metadata.create_all(bind=engine)
@@ -83,7 +94,7 @@ def create_user(username, password):
             db.rollback()
             return False
 
-def set_user_login_status(username: str, status: bool):
+def set_user_login_status(username: str, status: bool) -> bool:
     with get_db() as db:
         user = db.query(User).filter(User.username == username).first()
         if user:
@@ -100,7 +111,7 @@ def is_user_logged_in(username: str) -> bool:
         return user.login_status if user else False
 
 # Token blacklist operations
-def add_to_blacklist(token: str):
+def add_to_blacklist(token: str) -> bool:
     with get_db() as db:
         try:
             blacklisted_token = BlacklistedToken(token=token)
@@ -124,4 +135,25 @@ def cleanup_blacklist():
 
 def reset_db():
     Base.metadata.drop_all(bind=engine)
-    init_db() 
+    init_db()
+
+# Session operations
+def save_session(user_id: int, session_type: str, user_input: str, ai_response: str):
+    with get_db() as db:
+        try:
+            session = MindfulnessSession(
+                user_id=user_id,
+                session_type=session_type,
+                user_input=user_input,
+                ai_response=ai_response
+            )
+            db.add(session)
+            db.commit()
+            return True
+        except Exception:
+            db.rollback()
+            return False
+
+def get_user_sessions(user_id: int):
+    with get_db() as db:
+        return db.query(MindfulnessSession).filter(MindfulnessSession.user_id == user_id).order_by(MindfulnessSession.created_at.desc()).all()

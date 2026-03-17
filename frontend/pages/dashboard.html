@@ -21,7 +21,7 @@
                         <i class="fas fa-brain"></i>
                         <h3>Mindfulness Sessions</h3>
                         <p>Start a new mindfulness session</p>
-                        <button class="btn btn-primary">Begin Session</button>
+                        <button id="beginSessionBtn" class="btn btn-primary">Begin Session</button>
                     </div>
                     
                     <div class="dashboard-card">
@@ -38,6 +38,15 @@
                         <button class="btn btn-secondary">Settings</button>
                     </div>
                 </div>
+
+                <div class="history-section">
+                    <h3>Your Mindfulness Journey</h3>
+                    <div id="historyList" class="history-list">
+                        <!-- History items will be loaded here -->
+                        <p>Loading your journey...</p>
+                    </div>
+                </div>
+
                 
                 <div class="dashboard-footer">
                     <button id="logoutBtn" class="btn btn-outline">Logout</button>

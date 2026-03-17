@@ -38,6 +38,13 @@ class Config:
         os.getenv("TOKEN_BLACKLIST_CLEANUP_DAYS", "1")
     )
 
+    # LLM configuration
+    TOGETHER_API_KEY: Optional[str] = os.getenv("TOGETHER_API_KEY")
+
+    @classmethod
+    def get_together_api_key(cls) -> Optional[str]:
+        return cls.TOGETHER_API_KEY
+
     @classmethod
     def get_database_url(cls) -> str:
         return cls.DATABASE_URL

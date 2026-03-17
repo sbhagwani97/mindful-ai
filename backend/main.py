@@ -69,11 +69,19 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
 async def verify_token(token: str = Depends(oauth2_scheme)):
     try:
+        from backend.database.database import is_token_blacklisted
+        if is_token_blacklisted(token):
+            raise HTTPException(status_code=401, detail="Token has been revoked")
+            
         payload = jwt.decode(token, Config.get_jwt_secret_key(), algorithms=[Config.get_jwt_algorithm()])
         username = payload.get("sub")
         if not username or not is_user_logged_in(username):
             raise HTTPException(status_code=401, detail="Invalid or expired token")
-        return username
+        
+        db_user = get_user(username)
+        if not db_user:
+            raise HTTPException(status_code=401, detail="User not found")
+        return db_user
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token has expired")
     except jwt.JWTError:
@@ -93,8 +101,64 @@ async def login(user: UserCreate):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @app.post("/logout")
-async def logout(current_user: str = Depends(verify_token)):
-    # Set user as logged out
-    if set_user_login_status(current_user, False):
+async def logout(token: str = Depends(oauth2_scheme), current_user: User = Depends(verify_token)):
+    from backend.database.database import add_to_blacklist
+    # Set user as logged out in DB
+    set_user_login_status(current_user.username, False)
+    # Add token to blacklist
+    if add_to_blacklist(token):
         return {"message": "Successfully logged out"}
-    raise HTTPException(status_code=400, detail="Logout failed") 
+    raise HTTPException(status_code=400, detail="Logout failed")
+
+# Session Endpoints
+class SessionCreate(BaseModel):
+    session_type: str
+    user_input: str
+    ai_response: str
+
+@app.post("/api/sessions")
+async def create_mindfulness_session(session: SessionCreate, current_user: User = Depends(verify_token)):
+    from backend.database.database import save_session
+    if save_session(current_user.id, session.session_type, session.user_input, session.ai_response):
+        return {"message": "Session saved successfully"}
+    raise HTTPException(status_code=400, detail="Failed to save session")
+
+@app.get("/api/sessions")
+async def get_sessions(current_user: User = Depends(verify_token)):
+    from backend.database.database import get_user_sessions
+    sessions = get_user_sessions(current_user.id)
+    return sessions
+
+# AI Generation Endpoints
+class MeditationRequest(BaseModel):
+    mood: str
+
+class ReflectionRequest(BaseModel):
+    thoughts: str
+
+@app.post("/api/ai/meditation")
+async def start_meditation(request: MeditationRequest, current_user: User = Depends(verify_token)):
+    from backend.services.llm_service import LLMService
+    from backend.database.database import save_session
+    try:
+        service = LLMService()
+        ai_response = await service.generate_meditation(request.mood)
+        # Automatically save session
+        save_session(current_user.id, "meditation", request.mood, ai_response)
+        return {"response": ai_response}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/ai/reflection")
+async def start_reflection(request: ReflectionRequest, current_user: User = Depends(verify_token)):
+    from backend.services.llm_service import LLMService
+    from backend.database.database import save_session
+    try:
+        service = LLMService()
+        ai_response = await service.generate_reflection(request.thoughts)
+        # Automatically save session
+        save_session(current_user.id, "reflection", request.thoughts, ai_response)
+        return {"response": ai_response}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+ 
