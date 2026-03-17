@@ -25,8 +25,9 @@ class Config:
     # CORS configuration
     CORS_ORIGINS: list = os.getenv(
         "CORS_ORIGINS",
-        "http://localhost,http://localhost:80,http://localhost:8080,http://localhost:8001"
+        "*"
     ).split(",")
+
 
     # Server configuration
     HOST: str = os.getenv("HOST", "0.0.0.0")

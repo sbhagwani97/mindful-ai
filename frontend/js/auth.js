@@ -58,9 +58,9 @@ export function setupLoginForm() {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                 },
-                credentials: 'include',
                 body: JSON.stringify({ username, password }),
             });
+
 
             const data = await response.json();
 
@@ -98,9 +98,11 @@ export function setupSignupForm() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
                 body: JSON.stringify({ username, password }),
             });
+
 
             const data = await response.json();
 

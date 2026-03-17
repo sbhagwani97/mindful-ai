@@ -1,6 +1,8 @@
-from fastapi import FastAPI, HTTPException, Depends
+import os
+from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, Set
 import jwt
@@ -22,7 +24,12 @@ async def lifespan(app: FastAPI):
     init_db()
     yield
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(title="Mindful AI API")
+
+import os
+os.makedirs("audio", exist_ok=True)
+app.mount("/audio", StaticFiles(directory="audio"), name="audio")
+
 
 # Enable CORS
 app.add_middleware(
@@ -32,6 +39,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 class UserCreate(BaseModel):
     username: str
@@ -84,7 +92,7 @@ async def verify_token(token: str = Depends(oauth2_scheme)):
         return db_user
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token has expired")
-    except jwt.JWTError:
+    except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Could not validate token")
 
 @app.post("/login", response_model=Token)
@@ -143,9 +151,13 @@ async def start_meditation(request: MeditationRequest, current_user: User = Depe
     try:
         service = LLMService()
         ai_response = await service.generate_meditation(request.mood)
+        
+        # Generate audio using Together AI
+        audio_url = service.generate_audio(ai_response)
+        
         # Automatically save session
         save_session(current_user.id, "meditation", request.mood, ai_response)
-        return {"response": ai_response}
+        return {"response": ai_response, "audio_url": audio_url}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

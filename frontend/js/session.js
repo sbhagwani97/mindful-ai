@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (response.ok) {
                 const data = await response.json();
-                showResult("Your Guided Meditation", data.response);
+                showResult("Your Guided Meditation", data.response, data.audio_url);
             } else {
                 alert("Failed to generate meditation. Please try again.");
             }
@@ -107,9 +107,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function showResult(title, content) {
+    function showResult(title, content, audioUrl = null) {
         resultTitle.textContent = title;
         resultContent.innerHTML = content.replace(/\n/g, '<br>');
+        
+        // Handle audio if present
+        let audioContainer = document.getElementById('audioContainer');
+        if (audioUrl) {
+            if (!audioContainer) {
+                audioContainer = document.createElement('div');
+                audioContainer.id = 'audioContainer';
+                audioContainer.style.marginTop = '20px';
+                resultContainer.appendChild(audioContainer);
+            }
+            audioContainer.innerHTML = `
+                <audio controls autoplay style="width: 100%;">
+                    <source src="${API_URL}${audioUrl}" type="audio/wav">
+                    Your browser does not support the audio element.
+                </audio>
+            `;
+        } else if (audioContainer) {
+            audioContainer.innerHTML = '';
+        }
+        
         resultContainer.classList.remove('hidden');
     }
 });

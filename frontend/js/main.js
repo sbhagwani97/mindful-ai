@@ -1,5 +1,6 @@
 // Import authentication functions
 import { setupLoginForm, setupSignupForm, checkAuth, logout } from './auth.js';
+import { API_URL } from './config.js';
 
 // Initialize the application
 document.addEventListener('DOMContentLoaded', () => {
