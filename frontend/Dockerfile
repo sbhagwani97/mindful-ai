@@ -1,13 +1,24 @@
-FROM nginx:1.25-alpine
+FROM node:22-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm ci
 
-# Copy frontend files to Nginx serve directory
-COPY . /usr/share/nginx/html/
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+RUN npm run build
 
-# Copy custom Nginx config if needed
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
 
-# Expose port 80
-EXPOSE 80
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
 
-# Start Nginx
-CMD ["nginx", "-g", "daemon off;"] 
+EXPOSE 3000
+
+CMD ["node", "server.js"]

@@ -11,29 +11,39 @@ env/
 *.egg-info/
 dist/
 build/
+.pytest_cache/
 
-# Virtual Environment
-.venv/
-venv/
-ENV/
+# Environment
 .env
+.env.*
+!.env.example
 
-# IDE
+# Generated audio & databases
+audio/
+*.wav
+*.mp3
+*.db
+*.sqlite3
+
+# Frontend (Next.js)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+# Hallmark artifacts
+.hallmark/
+
+# IDE & OS
 .idea/
 .vscode/
 *.swp
 *.swo
-
-# OS
 .DS_Store
 Thumbs.db
 
 # Logs
 *.log
-
-# Database
-*.db
-*.sqlite3
 
 # Docker
 .docker/
