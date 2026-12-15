@@ -29,6 +29,7 @@ export function AudioPlayer({
 }: AudioPlayerProps) {
   const [voice, setVoice] = useState<VoiceOption>(initialVoice ?? defaultVoice);
   const [audioUrl, setAudioUrl] = useState<string | null>(initialAudioUrl);
+  const [audioRevision, setAudioRevision] = useState(0);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [synthesizing, setSynthesizing] = useState(false);
   const [loadingAudio, setLoadingAudio] = useState(false);
@@ -43,6 +44,7 @@ export function AudioPlayer({
   useEffect(() => {
     setAudioUrl(initialAudioUrl);
     setVoice(initialVoice ?? defaultVoice);
+    setAudioRevision(0);
   }, [sessionId, initialAudioUrl, initialVoice, defaultVoice]);
 
   useEffect(() => {
@@ -80,7 +82,7 @@ export function AudioPlayer({
         URL.revokeObjectURL(createdUrl);
       }
     };
-  }, [audioUrl]);
+  }, [audioUrl, audioRevision]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -93,7 +95,14 @@ export function AudioPlayer({
     setError("");
     try {
       const res = await api.generateAudio(sessionId, voice, regenerate);
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      setPlaying(false);
+      setCurrentTime(0);
       setAudioUrl(res.audio_url);
+      setAudioRevision((rev) => rev + 1);
       onAudioUpdated?.(res.audio_url, res.voice);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not generate narration.");
@@ -150,7 +159,7 @@ export function AudioPlayer({
               {synthesizing
                 ? "Creating audio..."
                 : audioUrl
-                  ? "Update voice"
+                  ? "Update audio"
                   : "Generate audio"}
             </span>
           </button>

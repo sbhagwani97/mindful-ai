@@ -8,7 +8,10 @@ import uuid
 from openai import AsyncOpenAI
 
 from config import get_settings
-from services.audio_spacing import assemble_spaced_meditation_mp3
+from services.audio_spacing import (
+    assemble_paced_meditation_mp3,
+    split_cue_into_breath_phrases,
+)
 
 PLACEHOLDER_KEYS = {"", "your_openai_api_key_here", "your-openai-api-key"}
 
@@ -62,7 +65,8 @@ class OpenAIService:
             "1 opening line welcoming stillness; "
             f"{middle_cues} gentle middle check-in one-liners meant to be spoken at least 1 minute apart in silence; "
             "and 1 peaceful closing line. "
-            f"Output EXACTLY {total_cues} short sentences total (one sentence of 8-18 words per line, separated by blank lines). "
+            f"Output EXACTLY {total_cues} short lines total (one calm sentence of 8-15 words per line, separated by blank lines). "
+            "Each line must guide only ONE gentle awareness or breath movement—never cram multiple inhale/exhale cycles into a single line. "
             "Do NOT write paragraphs, headings, bullets, numbers, timestamps, or stage directions."
         )
         user_prompt = (
@@ -137,11 +141,12 @@ class OpenAIService:
             "voice": provider_voice,
             "input": trimmed_text,
             "response_format": "mp3",
+            "speed": 0.85,
         }
         if self.settings.openai_tts_model.startswith("gpt-4o-mini-tts"):
             tts_kwargs["instructions"] = (
-                "Speak slowly, softly, and warmly like a calm mindfulness guide, "
-                "with gentle pauses between sentences."
+                "Speak very slowly, softly, and warmly like a gentle mindfulness guide. "
+                "Keep an unhurried, peaceful pace with calm breath around every phrase."
             )
 
         response = await self.client.audio.speech.create(**tts_kwargs)
@@ -154,16 +159,43 @@ class OpenAIService:
         voice: str,
         duration_seconds: int,
     ) -> bytes:
-        """Synthesize spoken one-liners and space them cleanly across the full session duration."""
+        """Synthesize spoken cues with intra-cue breath pauses and quiet stillness across the session."""
         cues = [line.strip() for line in text.splitlines() if line.strip()]
-        if len(cues) <= 1:
+        if not cues:
             return await self.generate_tts_bytes(text=text, voice=voice)
 
-        clips = await asyncio.gather(
-            *(self.generate_tts_bytes(text=cue, voice=voice) for cue in cues)
-        )
-        return assemble_spaced_meditation_mp3(
-            clips=list(clips),
+        phrase_groups = [
+            phrases
+            for cue in cues
+            if (phrases := split_cue_into_breath_phrases(cue))
+        ]
+        if not phrase_groups:
+            return await self.generate_tts_bytes(text=text, voice=voice)
+
+        semaphore = asyncio.Semaphore(6)
+
+        async def _synthesize_phrase(phrase_text: str) -> bytes:
+            async with semaphore:
+                return await self.generate_tts_bytes(text=phrase_text, voice=voice)
+
+        flat_tasks = [
+            _synthesize_phrase(phrase_text)
+            for group in phrase_groups
+            for phrase_text, _pause_sec in group
+        ]
+        flat_clips = list(await asyncio.gather(*flat_tasks))
+
+        synthesized_groups: list[list[tuple[bytes, float]]] = []
+        cursor = 0
+        for group in phrase_groups:
+            group_items: list[tuple[bytes, float]] = []
+            for _phrase_text, pause_sec in group:
+                group_items.append((flat_clips[cursor], pause_sec))
+                cursor += 1
+            synthesized_groups.append(group_items)
+
+        return assemble_paced_meditation_mp3(
+            cue_groups=synthesized_groups,
             target_duration_seconds=max(60, duration_seconds),
         )
 

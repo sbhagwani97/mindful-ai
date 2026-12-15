@@ -357,8 +357,17 @@ def test_meditation_stream_audio_and_reflection_multiturn(test_env):
     stream_ok = client.get(f"/api/audio/{med_id}", headers=headers_a)
     assert stream_ok.status_code == 200
     assert stream_ok.headers["content-type"].startswith("audio/mpeg")
+    assert stream_ok.headers["cache-control"] == "private, no-store"
     assert stream_ok.content.startswith(b"ID3FAKEAUDIOcedar")
     assert client.get(f"/api/audio/{med_id}", headers=headers_b).status_code == 404
+
+    regen_res = client.post(
+        f"/api/ai/meditation/{med_id}/audio",
+        headers=headers_a,
+        json={"voice": "cedar", "regenerate": True},
+    )
+    assert regen_res.status_code == 200
+    assert regen_res.json()["audio_url"] == f"/api/audio/{med_id}"
 
     ref1 = client.post(
         "/api/ai/reflection/stream",
@@ -390,11 +399,27 @@ def test_spaced_meditation_mp3_assembly():
     from services.audio_spacing import (
         MPEG2_FRAME_DURATION_SEC,
         SILENT_FRAME_24K_16K_MONO,
+        assemble_paced_meditation_mp3,
         assemble_spaced_meditation_mp3,
+        split_cue_into_breath_phrases,
     )
     import struct
 
-    # Build 3 synthetic MPEG-2 Layer III 24kHz mono speech clips (~0.5s each = 21 frames)
+    # Verify phrase splitting on multi-breath cue
+    phrases = split_cue_into_breath_phrases(
+        "Take a slow breath in through your nose… and breathe out gently. "
+        "Again, breathing in… and breathing out, as though you’re setting down a little of the day."
+    )
+    assert len(phrases) == 4
+    assert phrases[0] == ("Take a slow breath in through your nose.", 4.0)
+    assert phrases[1] == ("And breathe out gently.", 5.0)
+    assert phrases[2] == ("Again, breathing in.", 4.0)
+    assert phrases[3] == (
+        "And breathing out, as though you’re setting down a little of the day.",
+        0.0,
+    )
+
+    # Build synthetic MPEG-2 Layer III 24kHz mono speech clips (~0.5s each = 21 frames)
     sample_clip = SILENT_FRAME_24K_16K_MONO * 21
     assembled = assemble_spaced_meditation_mp3(
         clips=[sample_clip, sample_clip, sample_clip],
@@ -407,3 +432,31 @@ def test_spaced_meditation_mp3_assembly():
     assert 175.0 <= total_sec <= 185.0
     assert total_bytes == len(assembled)
     assert len(assembled) < 500_000
+
+    # Multi-cue paced MP3 with intra-cue 4.0s breath pause in cue 1
+    paced = assemble_paced_meditation_mp3(
+        cue_groups=[
+            [(sample_clip, 4.0), (sample_clip, 0.0)],
+            [(sample_clip, 0.0)],
+            [(sample_clip, 0.0)],
+        ],
+        target_duration_seconds=180,
+    )
+    assert paced[:4] == bytes([0xFF, 0xF3, 0xC4, 0xC4])
+    assert paced[13:17] == b"Xing"
+    paced_frames, paced_bytes = struct.unpack(">II", paced[21:29])
+    paced_sec = paced_frames * MPEG2_FRAME_DURATION_SEC
+    assert 175.0 <= paced_sec <= 185.0
+    assert paced_bytes == len(paced)
+    assert len(paced) < 500_000
+
+    # Single-cue multi-phrase breath MP3 includes intro + speech + 4s breath pause + outro
+    single_paced = assemble_paced_meditation_mp3(
+        cue_groups=[[(sample_clip, 4.0), (sample_clip, 0.0)]],
+        target_duration_seconds=60,
+    )
+    single_frames, single_bytes = struct.unpack(">II", single_paced[21:29])
+    single_sec = single_frames * MPEG2_FRAME_DURATION_SEC
+    expected_speech_sec = 2 * 21 * MPEG2_FRAME_DURATION_SEC
+    assert 2.5 + expected_speech_sec + 4.0 + 5.0 - 0.2 <= single_sec <= 2.5 + expected_speech_sec + 4.0 + 5.0 + 0.2
+    assert single_bytes == len(single_paced)

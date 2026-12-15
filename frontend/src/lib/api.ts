@@ -205,7 +205,7 @@ export const api = {
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
     }
-    const res = await fetch(`${API_URL}${audioPath}`, { headers });
+    const res = await fetch(`${API_URL}${audioPath}`, { headers, cache: "no-store" });
     if (!res.ok) {
       throw new ApiError("Could not load audio track.", res.status);
     }

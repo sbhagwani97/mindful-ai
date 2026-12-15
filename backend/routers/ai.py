@@ -140,7 +140,8 @@ async def generate_meditation_audio(
     session_voice = normalize_voice(session.voice) if session.voice else None
     audio_dir = settings.audio_path
 
-    if not payload.regenerate and session_voice == voice and (
+    has_v2_audio = bool(session.audio_filename and "-v2." in session.audio_filename)
+    if not payload.regenerate and session_voice == voice and has_v2_audio and (
         session.audio_data is not None
         or (
             session.audio_filename
@@ -167,7 +168,7 @@ async def generate_meditation_audio(
         ) from exc
 
     old_filename = session.audio_filename
-    new_filename = f"meditation-{session.id}-{voice}.mp3"
+    new_filename = f"meditation-{session.id}-{voice}-v2.mp3"
     session.audio_data = audio_bytes
     session.audio_filename = new_filename
     session.voice = voice
@@ -207,7 +208,7 @@ def get_session_audio(
             media_type="audio/mpeg",
             headers={
                 "Content-Disposition": f'inline; filename="mindful-meditation-{session.id}.mp3"',
-                "Cache-Control": "private, max-age=3600",
+                "Cache-Control": "private, no-store",
             },
         )
 
@@ -223,6 +224,7 @@ def get_session_audio(
         path=target,
         media_type="audio/mpeg",
         filename=f"mindful-meditation-{session.id}.mp3",
+        headers={"Cache-Control": "private, no-store"},
     )
 
 
