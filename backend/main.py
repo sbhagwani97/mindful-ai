@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import get_settings
 from database import init_db
-from routers import ai, auth, health, sessions
+from routers import ai, auth, connections, health, sessions
 
 logger = logging.getLogger("mindful_ai")
 
@@ -44,6 +44,7 @@ def create_app() -> FastAPI:
     application.include_router(health.router)
     application.include_router(auth.router)
     application.include_router(sessions.router)
+    application.include_router(connections.router)
     application.include_router(ai.router)
     return application
 

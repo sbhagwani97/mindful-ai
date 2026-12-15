@@ -3,7 +3,19 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -86,3 +98,34 @@ class MindfulnessSession(Base):
     )
 
     user: Mapped[User] = relationship(back_populates="sessions")
+
+
+class MeditatorConnection(Base):
+    """Peer-to-peer connection request and fellowship between two users."""
+
+    __tablename__ = "meditator_connections"
+    __table_args__ = (
+        CheckConstraint("requester_id <> recipient_id", name="ck_meditator_connections_distinct_users"),
+        UniqueConstraint("requester_id", "recipient_id", name="uq_meditator_connections_req_rec"),
+        Index("ix_meditator_connections_recipient_status", "recipient_id", "status"),
+        Index("ix_meditator_connections_requester_status", "requester_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(BigIntPK, primary_key=True, index=True)
+    requester_id: Mapped[int] = mapped_column(
+        BigIntPK,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    recipient_id: Mapped[int] = mapped_column(
+        BigIntPK,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )

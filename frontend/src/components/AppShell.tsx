@@ -3,15 +3,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, Users, X } from "lucide-react";
+import { api } from "@/lib/api";
 import { useAuth } from "./AuthProvider";
 import { SeasonToggle } from "./SeasonToggle";
+
+export const CONNECTIONS_CHANGED_EVENT = "mindful:connections-changed";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview" },
   { href: "/meditate", label: "Meditate" },
   { href: "/reflect", label: "Reflect" },
   { href: "/breathe", label: "Breathe" },
+  { href: "/community", label: "Fellows", showFellowIcon: true },
   { href: "/settings", label: "Settings" },
 ] as const;
 
@@ -36,6 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pendingConnections, setPendingConnections] = useState(0);
   const drawerRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
@@ -43,6 +48,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       router.replace("/login");
     }
   }, [loading, user, router]);
+
+  useEffect(() => {
+    if (!user) {
+      setPendingConnections(0);
+      return;
+    }
+    let active = true;
+    const loadCount = async () => {
+      try {
+        const res = await api.getPendingConnectionCount();
+        if (active) setPendingConnections(res.pending_incoming_count);
+      } catch {
+        // Ignore transient count refresh errors.
+      }
+    };
+    void loadCount();
+
+    const handleRefresh = () => {
+      void loadCount();
+    };
+    window.addEventListener("focus", handleRefresh);
+    window.addEventListener(CONNECTIONS_CHANGED_EVENT, handleRefresh);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", handleRefresh);
+      window.removeEventListener(CONNECTIONS_CHANGED_EVENT, handleRefresh);
+    };
+  }, [user, pathname]);
 
   useEffect(() => {
     const drawer = drawerRef.current;
@@ -82,34 +115,69 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
 
           <nav className="app-nav" aria-label="Workspace">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="app-nav__link"
-                aria-current={pathname === item.href ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const showFellow = "showFellowIcon" in item && item.showFellowIcon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="app-nav__link"
+                  aria-current={pathname === item.href ? "page" : undefined}
+                >
+                  {showFellow && (
+                    <span className="nav-icon-wrap">
+                      <Users size={15} aria-hidden="true" />
+                      {pendingConnections > 0 && (
+                        <span
+                          className="notif-dot"
+                          aria-label={`${pendingConnections} pending connection request${pendingConnections === 1 ? "" : "s"}`}
+                        />
+                      )}
+                    </span>
+                  )}
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="app-user-actions">
             <SeasonToggle />
-            <span className="app-user-badge">
+            <Link
+              href="/community"
+              className="icon-btn mobile-fellows-btn"
+              aria-label={
+                pendingConnections > 0
+                  ? `Fellows (${pendingConnections} pending request${pendingConnections === 1 ? "" : "s"})`
+                  : "Fellows"
+              }
+              title="Fellow Meditators"
+            >
+              <span className="nav-icon-wrap">
+                <Users size={15} aria-hidden="true" />
+                {pendingConnections > 0 && <span className="notif-dot" aria-hidden="true" />}
+              </span>
+            </Link>
+
+            <Link
+              href="/settings"
+              className="app-user-badge"
+              title={`${user.display_name} (@${user.username})`}
+            >
               <span className="app-user-badge__avatar" aria-hidden="true">
                 {initial}
               </span>
-              <span>{user.display_name}</span>
-            </span>
+              <span className="app-user-badge__name">{user.display_name}</span>
+            </Link>
 
             <button
               type="button"
-              className="btn btn--app btn--ghost"
+              className="icon-btn desktop-signout-btn"
               onClick={() => void handleLogout()}
+              aria-label="Sign out"
+              title="Sign out"
             >
               <LogOut size={15} aria-hidden="true" />
-              <span>Sign out</span>
             </button>
 
             <button
@@ -147,17 +215,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <nav style={{ display: "flex", flexDirection: "column", gap: "var(--space-xs)" }}>
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="app-nav__link"
-                aria-current={pathname === item.href ? "page" : undefined}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const showFellow = "showFellowIcon" in item && item.showFellowIcon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="app-nav__link"
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {showFellow && (
+                    <span className="nav-icon-wrap">
+                      <Users size={15} aria-hidden="true" />
+                      {pendingConnections > 0 && <span className="notif-dot" aria-hidden="true" />}
+                    </span>
+                  )}
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
 
           <button

@@ -263,3 +263,69 @@ class InsightsResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     ai_ready: bool
+
+
+ConnectionStatus = Literal["pending", "accepted", "declined"]
+RelationshipState = Literal["none", "pending_outgoing", "pending_incoming", "accepted"]
+
+
+class FellowProgressStats(BaseModel):
+    total_sessions: int
+    total_minutes: int
+    current_streak_days: int
+    longest_streak_days: int
+
+
+class MeditatorSearchItem(BaseModel):
+    id: int
+    username: str
+    display_name: str
+    relationship_status: RelationshipState
+    connection_id: Optional[int] = None
+
+
+class MeditatorSearchResponse(BaseModel):
+    items: list[MeditatorSearchItem]
+
+
+class ConnectionRequestOut(BaseModel):
+    id: int
+    user_id: int
+    username: str
+    display_name: str
+    status: ConnectionStatus
+    created_at: datetime
+
+
+class FellowMeditatorOut(BaseModel):
+    connection_id: int
+    user_id: int
+    username: str
+    display_name: str
+    connected_at: datetime
+    progress: FellowProgressStats
+
+
+class ConnectionsOverviewResponse(BaseModel):
+    incoming_requests: list[ConnectionRequestOut]
+    outgoing_requests: list[ConnectionRequestOut]
+    fellows: list[FellowMeditatorOut]
+    pending_incoming_count: int
+
+
+class PendingConnectionCountResponse(BaseModel):
+    pending_incoming_count: int
+
+
+class ConnectionRequestCreate(BaseModel):
+    recipient_id: int = Field(..., ge=1)
+
+
+class ConnectionRespondRequest(BaseModel):
+    action: Literal["accept", "decline"]
+
+
+class ConnectionActionResponse(BaseModel):
+    id: int
+    status: ConnectionStatus
+    message: str

@@ -85,6 +85,59 @@ export interface AudioGenerateResponse {
   audio_url: string;
 }
 
+export type ConnectionStatus = "pending" | "accepted" | "declined";
+export type RelationshipState = "none" | "pending_outgoing" | "pending_incoming" | "accepted";
+
+export interface FellowProgressStats {
+  total_sessions: number;
+  total_minutes: number;
+  current_streak_days: number;
+  longest_streak_days: number;
+}
+
+export interface MeditatorSearchItem {
+  id: number;
+  username: string;
+  display_name: string;
+  relationship_status: RelationshipState;
+  connection_id: number | null;
+}
+
+export interface MeditatorSearchResponse {
+  items: MeditatorSearchItem[];
+}
+
+export interface ConnectionRequestItem {
+  id: number;
+  user_id: number;
+  username: string;
+  display_name: string;
+  status: ConnectionStatus;
+  created_at: string;
+}
+
+export interface FellowMeditator {
+  connection_id: number;
+  user_id: number;
+  username: string;
+  display_name: string;
+  connected_at: string;
+  progress: FellowProgressStats;
+}
+
+export interface ConnectionsOverviewResponse {
+  incoming_requests: ConnectionRequestItem[];
+  outgoing_requests: ConnectionRequestItem[];
+  fellows: FellowMeditator[];
+  pending_incoming_count: number;
+}
+
+export interface ConnectionActionResponse {
+  id: number;
+  status: ConnectionStatus;
+  message: string;
+}
+
 export const VOICE_OPTIONS: ReadonlyArray<{ id: VoiceOption; label: string; tone: string }> = [
   { id: "cedar", label: "Cedar", tone: "Warm and measured" },
   { id: "claire", label: "Claire", tone: "Clear and gentle" },

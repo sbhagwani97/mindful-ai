@@ -876,30 +876,93 @@
   display: flex;
   align-items: center;
   gap: var(--space-xs);
+  flex-shrink: 0;
 }
 
 .app-user-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-2xs) var(--space-sm) var(--space-2xs) var(--space-2xs);
+  height: 34px;
+  max-width: 11.5rem;
+  padding: 0 12px 0 4px;
   border-radius: var(--radius-pill);
   background: var(--color-paper-2);
   border: var(--rule-hair) solid var(--color-rule);
   font-size: var(--text-sm);
   color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.app-user-badge:hover {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
 }
 
 .app-user-badge__avatar {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--color-accent);
   color: var(--color-accent-ink);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.app-user-badge__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
   font-weight: 500;
+  line-height: 1;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+  color: var(--color-muted);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.icon-btn:hover {
+  color: var(--color-ink);
+  border-color: var(--color-muted);
+}
+
+.nav-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-dot {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5484d;
+  box-shadow: 0 0 0 2px var(--color-paper-2);
+  pointer-events: none;
 }
 
 .app-main {
@@ -1325,6 +1388,133 @@
   display: none;
 }
 
+.mobile-fellows-btn {
+  display: none;
+}
+
+/* Fellow Meditators social connections */
+.fellows-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.fellow-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-top: var(--space-md);
+}
+
+.fellow-search-bar .field__input {
+  flex: 1 1 16rem;
+}
+
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.request-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper);
+}
+
+.request-row__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.request-row__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.request-row__name {
+  font-weight: 500;
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.request-row__handle {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.request-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.fellows-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.fellow-card {
+  padding: var(--space-lg);
+  border-radius: var(--radius-card);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.fellow-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.fellow-card__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.fellow-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fellow-stat__value {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 500;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.fellow-stat__label {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
 /* Practice Heatmap & Profile Summary */
 .heatmap-panel {
   padding: var(--space-xl);
@@ -1561,6 +1751,20 @@
 }
 
 /* Responsive */
+@media (max-width: 72rem) {
+  .app-nav__link {
+    padding: 0 11px;
+  }
+
+  .app-user-badge {
+    padding: 4px;
+  }
+
+  .app-user-badge__name {
+    display: none;
+  }
+}
+
 @media (max-width: 60rem) {
   .hero-stage__grid,
   .section__head,
@@ -1568,7 +1772,8 @@
   .switcher-stage,
   .insights-grid,
   .studio-grid,
-  .settings-layout {
+  .settings-layout,
+  .fellows-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1596,8 +1801,12 @@
 
   .app-nav,
   .app-user-actions .app-user-badge,
-  .app-user-actions .btn--ghost {
+  .app-user-actions .desktop-signout-btn {
     display: none;
+  }
+
+  .mobile-fellows-btn {
+    display: inline-grid;
   }
 
   .mobile-menu-btn {
@@ -1614,6 +1823,11 @@
   .theme-swatch-grid,
   .stats-ledger {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fellow-card__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
   }
 
   .stat-cell {

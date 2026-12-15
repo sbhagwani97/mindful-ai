@@ -460,3 +460,150 @@ def test_spaced_meditation_mp3_assembly():
     expected_speech_sec = 2 * 21 * MPEG2_FRAME_DURATION_SEC
     assert 2.5 + expected_speech_sec + 4.0 + 5.0 - 0.2 <= single_sec <= 2.5 + expected_speech_sec + 4.0 + 5.0 + 0.2
     assert single_bytes == len(single_paced)
+
+
+def test_fellow_meditators_search_request_accept_decline_and_privacy(test_env):
+    client, _app, _audio, session_maker = test_env
+    token_one = _signup(client, "user_one", "Shivam Bhagwani", email="one@example.com")
+    token_two = _signup(client, "user_two", "Maya Lin", email="two@example.com")
+    headers_one = {"Authorization": f"Bearer {token_one}"}
+    headers_two = {"Authorization": f"Bearer {token_two}"}
+
+    with session_maker() as db:
+        u1 = db.query(User).filter(User.username == "user_one").first()
+        u2 = db.query(User).filter(User.username == "user_two").first()
+        assert u1 is not None and u2 is not None
+        u1_id, u2_id = u1.id, u2.id
+
+    # Log breathing sessions with explicit moods (must NEVER leak to fellows)
+    assert (
+        client.post(
+            "/api/sessions/breathing",
+            headers=headers_one,
+            json={
+                "pattern": "Box 4-4-4-4",
+                "duration_seconds": 300,
+                "cycles_completed": 10,
+                "mood": "Anxious",
+                "mood_intensity": 4,
+            },
+        ).status_code
+        == 201
+    )
+    assert (
+        client.post(
+            "/api/sessions/breathing",
+            headers=headers_two,
+            json={
+                "pattern": "4-7-8",
+                "duration_seconds": 420,
+                "cycles_completed": 12,
+                "mood": "Grateful",
+                "mood_intensity": 5,
+            },
+        ).status_code
+        == 201
+    )
+
+    # Search excludes self, excludes email, and starts with relationship_status="none"
+    search = client.get("/api/connections/search?q=user_", headers=headers_one)
+    assert search.status_code == 200
+    items = search.json()["items"]
+    assert len(items) == 1
+    assert items[0]["id"] == u2_id
+    assert items[0]["username"] == "user_two"
+    assert items[0]["relationship_status"] == "none"
+    assert "email" not in items[0]
+
+    # Self-invite rejected
+    self_req = client.post(
+        "/api/connections/request",
+        headers=headers_one,
+        json={"recipient_id": u1_id},
+    )
+    assert self_req.status_code == 400
+
+    # user_one sends request -> user_two sees pending_incoming_count == 1
+    req_res = client.post(
+        "/api/connections/request",
+        headers=headers_one,
+        json={"recipient_id": u2_id},
+    )
+    assert req_res.status_code == 201
+    conn_id = req_res.json()["id"]
+    assert req_res.json()["status"] == "pending"
+
+    assert client.get("/api/connections/pending-count", headers=headers_two).json()["pending_incoming_count"] == 1
+    assert client.get("/api/connections/pending-count", headers=headers_one).json()["pending_incoming_count"] == 0
+
+    # Requester cannot accept their own sent request
+    assert (
+        client.post(
+            f"/api/connections/{conn_id}/respond",
+            headers=headers_one,
+            json={"action": "accept"},
+        ).status_code
+        == 404
+    )
+
+    # user_two declines -> count drops to 0, no fellows
+    dec_res = client.post(
+        f"/api/connections/{conn_id}/respond",
+        headers=headers_two,
+        json={"action": "decline"},
+    )
+    assert dec_res.status_code == 200
+    assert dec_res.json()["status"] == "declined"
+    assert client.get("/api/connections/pending-count", headers=headers_two).json()["pending_incoming_count"] == 0
+    assert client.get("/api/connections", headers=headers_one).json()["fellows"] == []
+    assert client.get("/api/connections", headers=headers_two).json()["fellows"] == []
+
+    # user_one re-requests -> user_two accepts -> mutual progress without mood!
+    req2 = client.post(
+        "/api/connections/request",
+        headers=headers_one,
+        json={"recipient_id": u2_id},
+    )
+    assert req2.status_code == 201
+    conn_id2 = req2.json()["id"]
+
+    acc_res = client.post(
+        f"/api/connections/{conn_id2}/respond",
+        headers=headers_two,
+        json={"action": "accept"},
+    )
+    assert acc_res.status_code == 200
+    assert acc_res.json()["status"] == "accepted"
+    assert client.get("/api/connections/pending-count", headers=headers_two).json()["pending_incoming_count"] == 0
+
+    ov1 = client.get("/api/connections", headers=headers_one).json()
+    ov2 = client.get("/api/connections", headers=headers_two).json()
+
+    assert len(ov1["fellows"]) == 1
+    assert ov1["fellows"][0]["username"] == "user_two"
+    assert ov1["fellows"][0]["progress"] == {
+        "total_sessions": 1,
+        "total_minutes": 7,
+        "current_streak_days": 1,
+        "longest_streak_days": 1,
+    }
+    assert "mood" not in ov1["fellows"][0]
+    assert "mood_counts" not in ov1["fellows"][0]
+    assert "email" not in ov1["fellows"][0]
+
+    assert len(ov2["fellows"]) == 1
+    assert ov2["fellows"][0]["username"] == "user_one"
+    assert ov2["fellows"][0]["progress"] == {
+        "total_sessions": 1,
+        "total_minutes": 5,
+        "current_streak_days": 1,
+        "longest_streak_days": 1,
+    }
+    assert "mood" not in ov2["fellows"][0]
+    assert "mood_counts" not in ov2["fellows"][0]
+    assert "email" not in ov2["fellows"][0]
+
+    # Disconnect removes fellowship from both sides
+    assert client.delete(f"/api/connections/{conn_id2}", headers=headers_one).status_code == 200
+    assert client.get("/api/connections", headers=headers_one).json()["fellows"] == []
+    assert client.get("/api/connections", headers=headers_two).json()["fellows"] == []

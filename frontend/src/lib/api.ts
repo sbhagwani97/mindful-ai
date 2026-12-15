@@ -1,7 +1,10 @@
 import type {
   AudioGenerateResponse,
   AuthResponse,
+  ConnectionActionResponse,
+  ConnectionsOverviewResponse,
   InsightsResponse,
+  MeditatorSearchResponse,
   MindfulnessSession,
   SessionListResponse,
   SessionType,
@@ -186,6 +189,42 @@ export const api = {
 
   getInsights(): Promise<InsightsResponse> {
     return request<InsightsResponse>("/api/insights");
+  },
+
+  getPendingConnectionCount(): Promise<{ pending_incoming_count: number }> {
+    return request<{ pending_incoming_count: number }>("/api/connections/pending-count");
+  },
+
+  getConnections(): Promise<ConnectionsOverviewResponse> {
+    return request<ConnectionsOverviewResponse>("/api/connections");
+  },
+
+  searchMeditators(q: string): Promise<MeditatorSearchResponse> {
+    const query = new URLSearchParams({ q: q.trim() });
+    return request<MeditatorSearchResponse>(`/api/connections/search?${query.toString()}`);
+  },
+
+  sendConnectionRequest(recipientId: number): Promise<ConnectionActionResponse> {
+    return request<ConnectionActionResponse>("/api/connections/request", {
+      method: "POST",
+      body: JSON.stringify({ recipient_id: recipientId }),
+    });
+  },
+
+  respondConnectionRequest(
+    connectionId: number,
+    action: "accept" | "decline",
+  ): Promise<ConnectionActionResponse> {
+    return request<ConnectionActionResponse>(`/api/connections/${connectionId}/respond`, {
+      method: "POST",
+      body: JSON.stringify({ action }),
+    });
+  },
+
+  removeConnection(connectionId: number): Promise<{ message: string }> {
+    return request<{ message: string }>(`/api/connections/${connectionId}`, {
+      method: "DELETE",
+    });
   },
 
   generateAudio(
