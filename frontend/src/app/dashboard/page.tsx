@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { useAuth } from "@/components/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { MeditationCueList } from "@/components/MeditationCueList";
 import { PracticeHeatmap } from "@/components/PracticeHeatmap";
 import { api } from "@/lib/api";
 import { isWinterActive, THEME_CHANGE_EVENT } from "@/lib/theme";
@@ -448,6 +449,12 @@ function DashboardContent() {
                   </div>
                 ))}
               </div>
+            ) : selectedSession.session_type === "meditation" ? (
+              <MeditationCueList
+                text={selectedSession.ai_response}
+                durationSeconds={selectedSession.duration_seconds}
+                maxHeight="24rem"
+              />
             ) : (
               <div className="stream-prose" style={{ maxHeight: "24rem", overflowY: "auto" }}>
                 {selectedSession.ai_response.split(/\n+/).map((para, idx) => (

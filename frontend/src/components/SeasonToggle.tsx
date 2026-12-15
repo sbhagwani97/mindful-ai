@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Snowflake } from "lucide-react";
+import { Monitor, Snowflake } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { api } from "@/lib/api";
 import { applyThemePreference, isWinterActive, THEME_CHANGE_EVENT } from "@/lib/theme";
@@ -27,8 +27,7 @@ export function SeasonToggle() {
     };
   }, []);
 
-  const handleToggle = async () => {
-    const nextTheme: ThemeOption = winter ? "system" : "winter";
+  const selectTheme = async (nextTheme: ThemeOption) => {
     applyThemePreference(nextTheme);
     if (user) {
       try {
@@ -41,16 +40,29 @@ export function SeasonToggle() {
   };
 
   return (
-    <button
-      type="button"
-      className="season-toggle"
-      aria-pressed={winter}
-      aria-label={winter ? "Switch off Christmas theme" : "Switch on Christmas theme"}
-      title={winter ? "Christmas mode on — click to switch off" : "Enable Christmas theme with lights and snow"}
-      onClick={() => void handleToggle()}
-    >
-      <Snowflake size={14} aria-hidden="true" />
-      <span>Christmas</span>
-    </button>
+    <div className="theme-switcher" role="group" aria-label="Theme">
+      <button
+        type="button"
+        className="theme-switcher__btn"
+        aria-pressed={!winter}
+        aria-label="Use System theme"
+        title="System theme (follows your device)"
+        onClick={() => void selectTheme("system")}
+      >
+        <Monitor size={13} aria-hidden="true" />
+        <span>System</span>
+      </button>
+      <button
+        type="button"
+        className="theme-switcher__btn theme-switcher__btn--winter"
+        aria-pressed={winter}
+        aria-label="Use Christmas theme"
+        title="Christmas theme with lights and snow"
+        onClick={() => void selectTheme("winter")}
+      >
+        <Snowflake size={13} aria-hidden="true" />
+        <span>Christmas</span>
+      </button>
+    </div>
   );
 }

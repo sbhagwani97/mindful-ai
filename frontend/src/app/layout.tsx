@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 const FOUC_THEME_SCRIPT =
-  'try{var t=localStorage.getItem("color-scheme");var m=document.querySelector(\'meta[name="color-scheme"]\');var d=new Date();var hol=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7);if(t==="winter"||(!t&&hol)){document.documentElement.dataset.season="winter";m.content="dark"}else if(t==="light"||t==="dark"){m.content=t}}catch(e){}';
+  'try{var t=localStorage.getItem("color-scheme");var m=document.querySelector(\'meta[name="color-scheme"]\');if(t==="winter"){document.documentElement.dataset.season="winter";m.content="dark"}else if(t==="light"||t==="dark"){m.content=t}}catch(e){}';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

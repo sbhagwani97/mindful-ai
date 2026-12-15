@@ -164,31 +164,86 @@
   }
 }
 
-.season-toggle {
+.theme-switcher {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2xs);
-  min-height: 32px;
-  padding: 0 var(--space-sm);
+  padding: 2px;
   border-radius: var(--radius-pill);
   border: var(--rule-hair) solid var(--color-rule);
   background: var(--color-paper-2);
+  gap: 2px;
+}
+
+.theme-switcher__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
   color: var(--color-muted);
-  font-size: var(--text-sm);
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
 
-.season-toggle:hover {
+.theme-switcher__btn:hover {
   color: var(--color-ink);
-  border-color: var(--color-muted);
 }
 
-.season-toggle[aria-pressed="true"] {
+.theme-switcher__btn[aria-pressed="true"] {
+  background: var(--color-surface-active);
+  color: var(--color-ink);
+}
+
+.theme-switcher__btn--winter[aria-pressed="true"] {
   background: color-mix(in oklch, var(--winter-berry) 22%, var(--color-surface-active));
-  border-color: var(--winter-gold);
   color: var(--winter-gold);
+}
+
+.cue-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.cue-item {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: baseline;
+  padding-bottom: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
+}
+
+.cue-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cue-item__time {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.cue-item__text {
+  color: var(--color-ink);
+  font-size: 1.03rem;
+  line-height: 1.65;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .cue-item {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }
 
 .top-bar__inner {

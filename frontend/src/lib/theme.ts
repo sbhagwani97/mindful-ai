@@ -3,12 +3,6 @@ import type { ThemeOption } from "./types";
 const STORAGE_KEY = "color-scheme";
 export const THEME_CHANGE_EVENT = "mindful-theme-change";
 
-export function isHolidaySeason(now: Date = new Date()): boolean {
-  const month = now.getMonth();
-  const day = now.getDate();
-  return month === 11 || (month === 0 && day <= 7);
-}
-
 export function readStoredTheme(): ThemeOption {
   if (typeof window === "undefined") return "system";
   try {
@@ -19,11 +13,11 @@ export function readStoredTheme(): ThemeOption {
   } catch {
     // Ignore storage access errors in restricted browsing contexts.
   }
-  return isHolidaySeason() ? "winter" : "system";
+  return "system";
 }
 
 export function isWinterActive(): boolean {
-  if (typeof document === "undefined") return isHolidaySeason();
+  if (typeof document === "undefined") return false;
   return document.documentElement.dataset.season === "winter";
 }
 
@@ -40,7 +34,7 @@ export function applyThemePreference(theme: ThemeOption): void {
   }
 
   try {
-    if (theme === "system" && !isHolidaySeason()) {
+    if (theme === "system") {
       window.localStorage.removeItem(STORAGE_KEY);
     } else {
       window.localStorage.setItem(STORAGE_KEY, theme);

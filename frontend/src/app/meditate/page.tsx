@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Square } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AudioPlayer } from "@/components/AudioPlayer";
+import { MeditationCueList } from "@/components/MeditationCueList";
 import { useAuth } from "@/components/AuthProvider";
 import { api } from "@/lib/api";
 import { isWinterActive, THEME_CHANGE_EVENT } from "@/lib/theme";
@@ -97,7 +98,7 @@ export default function MeditatePage() {
         <div>
           <h1>Guided Meditation</h1>
           <p style={{ marginTop: "var(--space-2xs)" }}>
-            Create a personalized meditation and listen with calming voice narration whenever you are ready.
+            Receive spaced one-line cues separated by long quiet pauses, with calm spoken voice audio.
           </p>
         </div>
       </div>
@@ -211,7 +212,7 @@ export default function MeditatePage() {
             <div>
               <h2>Ready when you are</h2>
               <p style={{ marginTop: "var(--space-xs)" }}>
-                Select how you feel and press Generate meditation. Your script streams here word by word and saves automatically to your history.
+                Select how you feel and press Generate meditation. Calm one-line cues appear here with spacious quiet pauses between each prompt.
               </p>
             </div>
           )}
@@ -227,11 +228,11 @@ export default function MeditatePage() {
                 )}
               </div>
 
-              <div className="stream-prose">
-                {displayBody.split(/\n+/).map((para, idx) => (
-                  <p key={idx}>{para}</p>
-                ))}
-              </div>
+              <MeditationCueList
+                text={displayBody}
+                durationSeconds={savedSession?.duration_seconds ?? durationMin * 60}
+                streaming={streaming}
+              />
             </>
           )}
 

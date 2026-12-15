@@ -1,5 +1,6 @@
 """Async OpenAI client for streaming meditation, multi-turn reflection, and TTS audio."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from pathlib import Path
 import uuid
@@ -7,6 +8,7 @@ import uuid
 from openai import AsyncOpenAI
 
 from config import get_settings
+from services.audio_spacing import assemble_spaced_meditation_mp3
 
 PLACEHOLDER_KEYS = {"", "your_openai_api_key_here", "your-openai-api-key"}
 
@@ -49,18 +51,23 @@ class OpenAIService:
         focus_note: str,
         duration_min: int,
     ) -> AsyncIterator[str]:
-        """Yield meditation script chunks tailored to mood and duration."""
-        target_words = max(140, min(850, duration_min * 75))
-        note_clause = f" Additional context from the listener: {focus_note.strip()}." if focus_note.strip() else ""
+        """Yield spaced one-line meditation cues tailored to mood and duration."""
+        total_cues = max(3, min(duration_min, 9))
+        middle_cues = total_cues - 2
+        note_clause = f" Context: {focus_note.strip()}." if focus_note.strip() else ""
         system_prompt = (
-            "You are a calm, grounded mindfulness teacher. Write a spoken-word guided meditation script "
-            "with gentle pacing, breath cues, and natural pauses. "
-            "Output plain prose paragraphs only — no markdown headings, no bullet points, no asterisks, "
-            "no stage directions in brackets. Write so it sounds soothing when read aloud."
+            "You are a gentle mindfulness guide who honors quiet stillness rather than talking constantly. "
+            "Write a guided meditation made strictly of brief, standalone one-line spoken prompts separated by a blank line. "
+            "Follow this exact structure: "
+            "1 opening line welcoming stillness; "
+            f"{middle_cues} gentle middle check-in one-liners meant to be spoken at least 1 minute apart in silence; "
+            "and 1 peaceful closing line. "
+            f"Output EXACTLY {total_cues} short sentences total (one sentence of 8-18 words per line, separated by blank lines). "
+            "Do NOT write paragraphs, headings, bullets, numbers, timestamps, or stage directions."
         )
         user_prompt = (
             f"The listener is feeling {mood.strip()}.{note_clause} "
-            f"Write a {duration_min}-minute guided meditation (~{target_words} words)."
+            f"Create {total_cues} spaced one-line mindfulness cues for a {duration_min}-minute quiet session."
         )
 
         kwargs: dict = {
@@ -139,6 +146,26 @@ class OpenAIService:
 
         response = await self.client.audio.speech.create(**tts_kwargs)
         return response.read()
+
+    async def generate_meditation_audio_bytes(
+        self,
+        *,
+        text: str,
+        voice: str,
+        duration_seconds: int,
+    ) -> bytes:
+        """Synthesize spoken one-liners and space them cleanly across the full session duration."""
+        cues = [line.strip() for line in text.splitlines() if line.strip()]
+        if len(cues) <= 1:
+            return await self.generate_tts_bytes(text=text, voice=voice)
+
+        clips = await asyncio.gather(
+            *(self.generate_tts_bytes(text=cue, voice=voice) for cue in cues)
+        )
+        return assemble_spaced_meditation_mp3(
+            clips=list(clips),
+            target_duration_seconds=max(60, duration_seconds),
+        )
 
     async def generate_tts_mp3(
         self,

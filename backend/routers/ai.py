@@ -155,9 +155,10 @@ async def generate_meditation_audio(
         )
 
     try:
-        audio_bytes = await ai.generate_tts_bytes(
+        audio_bytes = await ai.generate_meditation_audio_bytes(
             text=session.ai_response,
             voice=voice,
+            duration_seconds=session.duration_seconds,
         )
     except Exception as exc:
         raise HTTPException(

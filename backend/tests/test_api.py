@@ -46,6 +46,11 @@ class FakeOpenAIService:
     async def generate_tts_bytes(self, *, text: str, voice: str) -> bytes:
         return b"ID3FAKEAUDIO" + voice.encode("utf-8") + text[:16].encode("utf-8")
 
+    async def generate_meditation_audio_bytes(
+        self, *, text: str, voice: str, duration_seconds: int
+    ) -> bytes:
+        return b"ID3FAKEAUDIO" + voice.encode("utf-8") + text[:16].encode("utf-8")
+
     async def generate_tts_mp3(self, text: str, voice: str, audio_dir: Path) -> str:
         audio_dir.mkdir(parents=True, exist_ok=True)
         filename = f"fake_{voice}.mp3"
@@ -379,3 +384,26 @@ def test_meditation_stream_audio_and_reflection_multiturn(test_env):
     del_res = client.delete(f"/api/sessions/{med_id}", headers=headers_a)
     assert del_res.status_code == 200
     assert client.get(f"/api/audio/{med_id}", headers=headers_a).status_code == 404
+
+
+def test_spaced_meditation_mp3_assembly():
+    from services.audio_spacing import (
+        MPEG2_FRAME_DURATION_SEC,
+        SILENT_FRAME_24K_16K_MONO,
+        assemble_spaced_meditation_mp3,
+    )
+    import struct
+
+    # Build 3 synthetic MPEG-2 Layer III 24kHz mono speech clips (~0.5s each = 21 frames)
+    sample_clip = SILENT_FRAME_24K_16K_MONO * 21
+    assembled = assemble_spaced_meditation_mp3(
+        clips=[sample_clip, sample_clip, sample_clip],
+        target_duration_seconds=180,
+    )
+    assert assembled[:4] == bytes([0xFF, 0xF3, 0xC4, 0xC4])
+    assert assembled[13:17] == b"Xing"
+    total_frames, total_bytes = struct.unpack(">II", assembled[21:29])
+    total_sec = total_frames * MPEG2_FRAME_DURATION_SEC
+    assert 175.0 <= total_sec <= 185.0
+    assert total_bytes == len(assembled)
+    assert len(assembled) < 500_000
