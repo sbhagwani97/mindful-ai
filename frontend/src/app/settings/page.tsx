@@ -144,7 +144,7 @@ export default function SettingsPage() {
     {
       id: "winter",
       title: "Christmas",
-      subtitle: "Pine, Santa, snow & gold",
+      subtitle: "Pine, lights, snow & gold",
       previewClass: "theme-swatch__preview--winter",
       barClass: "theme-swatch__bar--winter",
     },

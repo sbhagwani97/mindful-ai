@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 
 const GARLAND_SWAGS = Array.from({ length: 12 }, (_, idx) => idx * 120);
 const GARLAND_BULB_COLORS = ["#f5c96b", "#e03e4f", "#56c27a", "#fff4d9"];
@@ -79,20 +78,6 @@ export function ChristmasSky() {
         <path className="christmas-star christmas-star--delayed" d="M106 20 L107.5 24 L111.5 25.5 L107.5 27 L106 31 L104.5 27 L100.5 25.5 L104.5 24 Z" fill="#fff3d6" />
         <path className="christmas-star" d="M196 92 L197.5 96 L201.5 97.5 L197.5 99 L196 103 L194.5 99 L190.5 97.5 L194.5 96 Z" fill="#f7d88b" />
       </svg>
-
-      {/* Realistic Santa & 4 Reindeers gliding across the night sky */}
-      <div className="christmas-sleigh-track">
-        <div className="christmas-sleigh">
-          <Image
-            src="/christmas/santa-sleigh.png"
-            alt=""
-            width={1344}
-            height={756}
-            className="christmas-sleigh__art"
-            sizes="(max-width: 768px) 320px, 480px"
-          />
-        </div>
-      </div>
     </div>
   );
 }
