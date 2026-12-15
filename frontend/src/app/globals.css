@@ -47,6 +47,53 @@
   z-index: var(--z-overlay);
 }
 
+.snow-clear-btn {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2.25rem);
+  bottom: var(--snow-btn-bottom, 14px);
+  z-index: calc(var(--z-overlay) + 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: oklch(17% 0.028 160 / 0.92);
+  color: var(--winter-ink);
+  border: var(--rule-hair) solid oklch(84% 0.125 82 / 0.6);
+  box-shadow: 0 4px 14px oklch(8% 0.02 160 / 0.38);
+  backdrop-filter: blur(8px);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: snow-btn-enter var(--dur-short) var(--ease-out);
+  }
+}
+
+.snow-clear-btn:hover {
+  border-color: var(--winter-gold);
+  background: oklch(22% 0.032 160 / 0.96);
+}
+
+.snow-clear-btn:focus-visible {
+  outline: 2px solid var(--winter-gold);
+  outline-offset: 2px;
+}
+
+@keyframes snow-btn-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .christmas-sky {
   position: fixed;
   inset: 0;
