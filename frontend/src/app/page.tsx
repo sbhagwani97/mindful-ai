@@ -40,17 +40,17 @@ export default function HomePage() {
           </Link>
 
           <nav className="site-nav__links" aria-label="Primary">
-            <a href="#practices" className="site-nav__link">
+            <a href="#practices" className="site-nav__link site-nav__link--desktop">
               Practices
             </a>
-            <a href="#modes" className="site-nav__link">
+            <a href="#modes" className="site-nav__link site-nav__link--desktop">
               Modes
             </a>
             <Link href="/login" className="site-nav__link">
               Sign in
             </Link>
             <SeasonToggle />
-            <Link href="/signup" className="btn btn--app btn--primary">
+            <Link href="/signup" className="btn btn--app btn--primary site-nav__cta">
               Create account
             </Link>
           </nav>

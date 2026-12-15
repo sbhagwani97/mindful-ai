@@ -182,12 +182,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <button
               type="button"
-              className="btn btn--app mobile-menu-btn"
+              className="icon-btn mobile-menu-btn"
               aria-label="Open navigation menu"
+              title="Menu"
               onClick={() => setMenuOpen(true)}
             >
               <Menu size={16} aria-hidden="true" />
-              <span>Menu</span>
             </button>
           </div>
         </div>
@@ -212,6 +212,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <X size={16} aria-hidden="true" />
             </button>
+          </div>
+
+          <div className="drawer-user-row">
+            <div className="request-row__identity">
+              <span className="app-user-badge__avatar" aria-hidden="true">
+                {initial}
+              </span>
+              <div className="request-row__meta">
+                <span className="request-row__name">{user.display_name}</span>
+                <span className="request-row__handle">@{user.username}</span>
+              </div>
+            </div>
+            <SeasonToggle compactOnMobile={false} />
           </div>
 
           <nav style={{ display: "flex", flexDirection: "column", gap: "var(--space-xs)" }}>

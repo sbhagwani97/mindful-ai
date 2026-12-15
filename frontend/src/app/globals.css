@@ -1392,6 +1392,18 @@
   display: none;
 }
 
+.drawer-user-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+}
+
 /* Fellow Meditators social connections */
 .fellows-layout {
   display: flex;
@@ -1810,7 +1822,48 @@
   }
 
   .mobile-menu-btn {
-    display: inline-flex;
+    display: inline-grid;
+  }
+}
+
+@media (max-width: 48rem) {
+  .top-bar__inner {
+    gap: var(--space-xs);
+  }
+
+  .wordmark {
+    font-size: 1rem;
+    gap: 6px;
+  }
+
+  .app-user-actions {
+    gap: 6px;
+  }
+
+  .theme-switcher--compact-mobile .theme-switcher__label {
+    display: none;
+  }
+
+  .theme-switcher--compact-mobile .theme-switcher__btn {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .site-nav__links {
+    gap: 8px;
+  }
+
+  .site-nav__link--desktop {
+    display: none;
+  }
+}
+
+@media (max-width: 34rem) {
+  .site-nav__cta {
+    display: none;
   }
 }
 

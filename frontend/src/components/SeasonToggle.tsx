@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { applyThemePreference, isWinterActive, THEME_CHANGE_EVENT } from "@/lib/theme";
 import type { ThemeOption } from "@/lib/types";
 
-export function SeasonToggle() {
+export function SeasonToggle({ compactOnMobile = true }: { compactOnMobile?: boolean } = {}) {
   const { user, setUser } = useAuth();
   const [winter, setWinter] = useState(false);
 
@@ -40,7 +40,15 @@ export function SeasonToggle() {
   };
 
   return (
-    <div className="theme-switcher" role="group" aria-label="Theme">
+    <div
+      className={
+        compactOnMobile
+          ? "theme-switcher theme-switcher--compact-mobile"
+          : "theme-switcher"
+      }
+      role="group"
+      aria-label="Theme"
+    >
       <button
         type="button"
         className="theme-switcher__btn"
@@ -50,7 +58,7 @@ export function SeasonToggle() {
         onClick={() => void selectTheme("system")}
       >
         <Monitor size={13} aria-hidden="true" />
-        <span>System</span>
+        <span className="theme-switcher__label">System</span>
       </button>
       <button
         type="button"
@@ -61,7 +69,7 @@ export function SeasonToggle() {
         onClick={() => void selectTheme("winter")}
       >
         <Snowflake size={13} aria-hidden="true" />
-        <span>Christmas</span>
+        <span className="theme-switcher__label">Christmas</span>
       </button>
     </div>
   );
