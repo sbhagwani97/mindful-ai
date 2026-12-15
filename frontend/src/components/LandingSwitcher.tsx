@@ -11,8 +11,8 @@ const MODES = [
     summary:
       "Describe how you feel and choose a duration. The meditation streams live word by word and saves with an on-demand voice track.",
     points: [
-      "Powered by OpenAI gpt-6-luna for calm, prose-only pacing",
-      "Six gpt-4o-mini-tts voices: Sage, Nova, Coral, Alloy, Echo, and Shimmer",
+      "Tailored guided scripts with calm, natural prose pacing",
+      "Six signature Mindful voices: Cedar, Claire, Solstice, Haven, Meadow, and Lumen",
       "Authenticated audio replay and MP3 download inside your history",
     ],
   },

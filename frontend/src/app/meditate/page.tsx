@@ -17,7 +17,7 @@ export default function MeditatePage() {
   const [intensity, setIntensity] = useState(3);
   const [focusNote, setFocusNote] = useState("");
   const [durationMin, setDurationMin] = useState(5);
-  const [voice, setVoice] = useState<VoiceOption>("sage");
+  const [voice, setVoice] = useState<VoiceOption>("cedar");
 
   const [streaming, setStreaming] = useState(false);
   const [streamedText, setStreamedText] = useState("");

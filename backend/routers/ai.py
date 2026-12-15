@@ -18,6 +18,7 @@ from schemas import (
     MeditationStreamRequest,
     ReflectionStreamRequest,
     SessionOut,
+    normalize_voice,
 )
 from services.openai_service import OpenAINotConfiguredError, OpenAIService
 
@@ -60,7 +61,7 @@ async def stream_meditation(
     ai: OpenAIService = Depends(get_openai_service),
     session_maker=Depends(get_session_maker),
 ) -> StreamingResponse:
-    voice = payload.voice or current_user.default_voice
+    voice = normalize_voice(payload.voice or current_user.default_voice)
 
     async def event_stream() -> AsyncIterator[str]:
         chunks: list[str] = []
@@ -135,10 +136,11 @@ async def generate_meditation_audio(
         )
 
     settings = get_settings()
-    voice = payload.voice or session.voice or current_user.default_voice
+    voice = normalize_voice(payload.voice or session.voice or current_user.default_voice)
+    session_voice = normalize_voice(session.voice) if session.voice else None
     audio_dir = settings.audio_path
 
-    if not payload.regenerate and session.voice == voice and (
+    if not payload.regenerate and session_voice == voice and (
         session.audio_data is not None
         or (
             session.audio_filename

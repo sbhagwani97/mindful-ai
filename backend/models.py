@@ -27,7 +27,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     password_algorithm: Mapped[str] = mapped_column(String(32), default="argon2id", nullable=False)
 
-    default_voice: Mapped[str] = mapped_column(String(32), default="sage", nullable=False)
+    default_voice: Mapped[str] = mapped_column(String(32), default="cedar", nullable=False)
     default_duration_min: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
     theme_preference: Mapped[str] = mapped_column(String(16), default="system", nullable=False)
     ambient_chime: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)

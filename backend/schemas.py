@@ -7,9 +7,29 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-VoiceOption = Literal["sage", "nova", "coral", "alloy", "echo", "shimmer"]
+VoiceOption = Literal["cedar", "claire", "solstice", "haven", "meadow", "lumen"]
 ThemeOption = Literal["system", "light", "dark", "winter"]
 SessionType = Literal["meditation", "reflection", "breathing"]
+
+LEGACY_VOICE_MAP: dict[str, VoiceOption] = {
+    "sage": "cedar",
+    "nova": "claire",
+    "coral": "solstice",
+    "alloy": "haven",
+    "echo": "meadow",
+    "shimmer": "lumen",
+}
+
+
+def normalize_voice(value: Optional[str]) -> VoiceOption:
+    if not value:
+        return "cedar"
+    cleaned = value.strip().lower()
+    if cleaned in LEGACY_VOICE_MAP:
+        return LEGACY_VOICE_MAP[cleaned]
+    if cleaned in ("cedar", "claire", "solstice", "haven", "meadow", "lumen"):
+        return cleaned  # type: ignore[return-value]
+    return "cedar"
 
 USERNAME_RE = re.compile(r"^[a-z0-9._-]{3,40}$")
 
@@ -80,13 +100,17 @@ class UserOut(BaseModel):
     username: str
     email: Optional[str] = None
     display_name: str
-    password_algorithm: str
     default_voice: VoiceOption
     default_duration_min: int
     theme_preference: ThemeOption
     ambient_chime: bool
     created_at: datetime
     last_login: Optional[datetime] = None
+
+    @field_validator("default_voice", mode="before")
+    @classmethod
+    def coerce_default_voice(cls, value: Optional[str]) -> VoiceOption:
+        return normalize_voice(value)
 
 
 class AuthResponse(BaseModel):
@@ -167,7 +191,7 @@ class SessionOut(BaseModel):
             user_input=session.user_input,
             ai_response=session.ai_response,
             messages=parsed_messages,
-            voice=session.voice,
+            voice=normalize_voice(session.voice) if session.voice else None,
             audio_url=audio_url,
             created_at=session.created_at,
             updated_at=session.updated_at,
@@ -238,8 +262,4 @@ class InsightsResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
-    database_provider: Literal["supabase", "postgresql", "sqlite"]
-    password_encryption: str
-    openai_configured: bool
-    chat_model: str
-    tts_model: str
+    ai_ready: bool

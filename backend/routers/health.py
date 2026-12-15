@@ -14,11 +14,7 @@ def _build_health() -> HealthResponse:
     key = (settings.openai_api_key or "").strip()
     return HealthResponse(
         status="ok",
-        database_provider=settings.database_provider,
-        password_encryption="Argon2id (OWASP)",
-        openai_configured=key not in PLACEHOLDER_KEYS,
-        chat_model=settings.openai_chat_model,
-        tts_model=settings.openai_tts_model,
+        ai_ready=key not in PLACEHOLDER_KEYS,
     )
 
 

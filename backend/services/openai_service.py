@@ -10,9 +10,25 @@ from config import get_settings
 
 PLACEHOLDER_KEYS = {"", "your_openai_api_key_here", "your-openai-api-key"}
 
+# Private mapping from Mindful AI voice personas to underlying speech synthesis voices.
+_PROVIDER_VOICE_MAP: dict[str, str] = {
+    "cedar": "sage",
+    "claire": "nova",
+    "solstice": "coral",
+    "haven": "alloy",
+    "meadow": "echo",
+    "lumen": "shimmer",
+    "sage": "sage",
+    "nova": "nova",
+    "coral": "coral",
+    "alloy": "alloy",
+    "echo": "echo",
+    "shimmer": "shimmer",
+}
+
 
 class OpenAINotConfiguredError(RuntimeError):
-    """Raised when OPENAI_API_KEY is missing or still a placeholder."""
+    """Raised when AI credentials are missing or still a placeholder."""
 
 
 class OpenAIService:
@@ -23,7 +39,7 @@ class OpenAIService:
         key = (self.settings.openai_api_key or "").strip()
         if key in PLACEHOLDER_KEYS:
             raise OpenAINotConfiguredError(
-                "OPENAI_API_KEY is not configured. Add your OpenAI API key to .env to enable AI sessions."
+                "Guided AI sessions are temporarily unavailable. Please try again shortly."
             )
         self.client = AsyncOpenAI(api_key=key)
 
@@ -108,9 +124,10 @@ class OpenAIService:
         """Synthesize MP3 audio bytes via OpenAI TTS."""
         # OpenAI TTS input limit is 4096 characters.
         trimmed_text = text.strip()[:4096]
+        provider_voice = _PROVIDER_VOICE_MAP.get(voice.strip().lower(), "sage")
         tts_kwargs: dict = {
             "model": self.settings.openai_tts_model,
-            "voice": voice,
+            "voice": provider_voice,
             "input": trimmed_text,
             "response_format": "mp3",
         }

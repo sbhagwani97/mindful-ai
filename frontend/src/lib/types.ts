@@ -1,4 +1,4 @@
-export type VoiceOption = "sage" | "nova" | "coral" | "alloy" | "echo" | "shimmer";
+export type VoiceOption = "cedar" | "claire" | "solstice" | "haven" | "meadow" | "lumen";
 export type ThemeOption = "system" | "light" | "dark" | "winter";
 export type SessionType = "meditation" | "reflection" | "breathing";
 
@@ -7,7 +7,6 @@ export interface User {
   username: string;
   email: string | null;
   display_name: string;
-  password_algorithm: string;
   default_voice: VoiceOption;
   default_duration_min: number;
   theme_preference: ThemeOption;
@@ -87,12 +86,12 @@ export interface AudioGenerateResponse {
 }
 
 export const VOICE_OPTIONS: ReadonlyArray<{ id: VoiceOption; label: string; tone: string }> = [
-  { id: "sage", label: "Sage", tone: "Warm and measured" },
-  { id: "nova", label: "Nova", tone: "Clear and gentle" },
-  { id: "coral", label: "Coral", tone: "Bright and grounded" },
-  { id: "alloy", label: "Alloy", tone: "Steady and neutral" },
-  { id: "echo", label: "Echo", tone: "Soft and unhurried" },
-  { id: "shimmer", label: "Shimmer", tone: "Light and airy" },
+  { id: "cedar", label: "Cedar", tone: "Warm and measured" },
+  { id: "claire", label: "Claire", tone: "Clear and gentle" },
+  { id: "solstice", label: "Solstice", tone: "Bright and grounded" },
+  { id: "haven", label: "Haven", tone: "Steady and neutral" },
+  { id: "meadow", label: "Meadow", tone: "Soft and unhurried" },
+  { id: "lumen", label: "Lumen", tone: "Light and airy" },
 ];
 
 export const MOOD_OPTIONS: readonly string[] = [

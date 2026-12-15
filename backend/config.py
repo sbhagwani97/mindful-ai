@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     )
     openai_chat_model: str = "gpt-6-luna"
     openai_tts_model: str = "gpt-4o-mini-tts"
-    openai_tts_default_voice: str = "sage"
+    openai_tts_default_voice: str = "cedar"
 
     audio_dir: str = "./audio"
 

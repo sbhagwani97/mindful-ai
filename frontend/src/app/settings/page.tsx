@@ -16,7 +16,7 @@ export default function SettingsPage() {
   const router = useRouter();
 
   const [displayName, setDisplayName] = useState("");
-  const [defaultVoice, setDefaultVoice] = useState<VoiceOption>("sage");
+  const [defaultVoice, setDefaultVoice] = useState<VoiceOption>("cedar");
   const [defaultDuration, setDefaultDuration] = useState(5);
   const [themePref, setThemePref] = useState<ThemeOption>("system");
   const [ambientChime, setAmbientChime] = useState(true);

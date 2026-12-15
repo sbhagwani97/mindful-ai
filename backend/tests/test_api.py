@@ -148,12 +148,11 @@ def test_health_endpoint(test_env):
     res = client.get("/api/health")
     assert res.status_code == 200
     body = res.json()
-    assert body["status"] == "ok"
-    assert body["database_provider"] == "sqlite"
-    assert body["password_encryption"] == "Argon2id (OWASP)"
-    assert body["openai_configured"] is False
-    assert body["chat_model"] == "gpt-6-luna"
-    assert body["tts_model"] == "gpt-4o-mini-tts"
+    assert body == {"status": "ok", "ai_ready": False}
+    assert "chat_model" not in body
+    assert "tts_model" not in body
+    assert "password_encryption" not in body
+    assert "database_provider" not in body
 
 
 def test_signup_argon2id_immediate_auth_and_logout_revocation(test_env):
@@ -172,7 +171,7 @@ def test_signup_argon2id_immediate_auth_and_logout_revocation(test_env):
     me = client.get("/api/auth/me", headers=headers)
     assert me.status_code == 200
     assert me.json()["username"] == "aria_calm"
-    assert me.json()["password_algorithm"] == "argon2id"
+    assert "password_algorithm" not in me.json()
 
     sessions = client.get("/api/sessions", headers=headers)
     assert sessions.status_code == 200
@@ -215,7 +214,7 @@ def test_preferences_and_password_change(test_env):
         headers=headers,
         json={
             "display_name": "Updated Name",
-            "default_voice": "nova",
+            "default_voice": "claire",
             "default_duration_min": 10,
             "theme_preference": "dark",
             "ambient_chime": False,
@@ -224,7 +223,7 @@ def test_preferences_and_password_change(test_env):
     assert patch.status_code == 200
     data = patch.json()
     assert data["display_name"] == "Updated Name"
-    assert data["default_voice"] == "nova"
+    assert data["default_voice"] == "claire"
     assert data["default_duration_min"] == 10
     assert data["theme_preference"] == "dark"
     assert data["ambient_chime"] is False
@@ -345,7 +344,7 @@ def test_meditation_stream_audio_and_reflection_multiturn(test_env):
     audio_res = client.post(
         f"/api/ai/meditation/{med_id}/audio",
         headers=headers_a,
-        json={"voice": "sage"},
+        json={"voice": "cedar"},
     )
     assert audio_res.status_code == 200
     assert audio_res.json()["audio_url"] == f"/api/audio/{med_id}"
@@ -353,7 +352,7 @@ def test_meditation_stream_audio_and_reflection_multiturn(test_env):
     stream_ok = client.get(f"/api/audio/{med_id}", headers=headers_a)
     assert stream_ok.status_code == 200
     assert stream_ok.headers["content-type"].startswith("audio/mpeg")
-    assert stream_ok.content.startswith(b"ID3FAKEAUDIOsage")
+    assert stream_ok.content.startswith(b"ID3FAKEAUDIOcedar")
     assert client.get(f"/api/audio/{med_id}", headers=headers_b).status_code == 404
 
     ref1 = client.post(
