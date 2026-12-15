@@ -143,8 +143,8 @@ export default function SettingsPage() {
     },
     {
       id: "winter",
-      title: "Winter",
-      subtitle: "Pine, snow & gold",
+      title: "Christmas",
+      subtitle: "Pine, Santa, snow & gold",
       previewClass: "theme-swatch__preview--winter",
       barClass: "theme-swatch__bar--winter",
     },

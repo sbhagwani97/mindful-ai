@@ -45,12 +45,12 @@ export function SeasonToggle() {
       type="button"
       className="season-toggle"
       aria-pressed={winter}
-      aria-label={winter ? "Switch off Winter holiday theme" : "Switch on Winter holiday theme"}
-      title={winter ? "Winter holiday mode on" : "Enable Winter holiday mode"}
+      aria-label={winter ? "Switch off Christmas theme" : "Switch on Christmas theme"}
+      title={winter ? "Christmas mode on — click to switch off" : "Enable Christmas theme with snow and Santa"}
       onClick={() => void handleToggle()}
     >
       <Snowflake size={14} aria-hidden="true" />
-      <span>{winter ? "Winter" : "Holiday"}</span>
+      <span>Christmas</span>
     </button>
   );
 }

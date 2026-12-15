@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/AuthProvider";
+import { ChristmasSky } from "@/components/ChristmasSky";
 import { SnowfallCanvas } from "@/components/SnowfallCanvas";
 import "./globals.css";
 
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <AuthProvider>
           <SnowfallCanvas />
+          <ChristmasSky />
           {children}
         </AuthProvider>
       </body>

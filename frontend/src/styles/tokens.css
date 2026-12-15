@@ -78,7 +78,9 @@
   --winter-accent-ring: oklch(82% 0.105 78 / 0.45);
   --winter-accent-ink: oklch(18% 0.03 155);
   --winter-focus: oklch(82% 0.105 78);
-  --winter-berry: oklch(58% 0.15 20);
+  --winter-berry: oklch(56% 0.19 22);
+  --winter-holly: oklch(46% 0.12 152);
+  --winter-gold: oklch(84% 0.125 82);
   --winter-band: oklch(12.5% 0.028 164);
   --winter-band-2: oklch(16.5% 0.03 156);
   --winter-horizon-glow: oklch(82% 0.105 78 / 0.3);
