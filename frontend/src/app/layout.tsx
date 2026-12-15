@@ -29,7 +29,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Mindful AI: Guided Meditation, Breathing, and Reflection",
   description:
-    "Quiet, private mindfulness practice with streaming AI meditations, voice narration, multi-turn reflection journaling, and an interactive breathing pacer.",
+    "Quiet, private mindfulness practice with guided meditations, calming voice narration, reflective journaling, and a gentle breathing timer.",
 };
 
 const FOUC_THEME_SCRIPT =

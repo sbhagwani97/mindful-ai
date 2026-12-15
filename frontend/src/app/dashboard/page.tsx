@@ -153,7 +153,7 @@ function DashboardContent() {
           </div>
           <div>
             <h3>Guided Meditation</h3>
-            <p style={{ fontSize: "var(--text-sm)" }}>Stream script and voice MP3</p>
+            <p style={{ fontSize: "var(--text-sm)" }}>Guided session with voice narration</p>
           </div>
         </Link>
 
@@ -173,7 +173,7 @@ function DashboardContent() {
           </div>
           <div>
             <h3>Breathing Timer</h3>
-            <p style={{ fontSize: "var(--text-sm)" }}>Offline cadence pacer and chimes</p>
+            <p style={{ fontSize: "var(--text-sm)" }}>Calm breathing rhythms and chimes</p>
           </div>
         </Link>
       </section>

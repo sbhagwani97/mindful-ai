@@ -9,23 +9,23 @@ import { SeasonToggle } from "@/components/SeasonToggle";
 const PRACTICES = [
   {
     name: "Guided meditation",
-    detail: "Choose your mood and length; read as it streams or listen hands-free.",
+    detail: "Choose your mood and length — read along live or listen hands-free.",
     unit: "3 to 10 min",
   },
   {
     name: "Voice narration",
-    detail: "Synthesize calm MP3 audio in six voices and replay any saved session.",
+    detail: "Listen in six calming voices and replay any saved session anytime.",
     unit: "Six voices",
   },
   {
     name: "Reflection journal",
-    detail: "Multi-turn conversation saved in searchable, user-isolated history.",
-    unit: "Threaded",
+    detail: "Thoughtful back-and-forth journaling saved privately in your history.",
+    unit: "Private journal",
   },
   {
     name: "Breathing pacer",
-    detail: "Four timed cadences with subtle Web Audio chimes that run offline.",
-    unit: "Four cadences",
+    detail: "Four calming rhythms with soft singing-bowl chimes, ready anytime.",
+    unit: "Four rhythms",
   },
 ] as const;
 
@@ -109,7 +109,7 @@ export default function HomePage() {
             <div className="section__head">
               <h2>Built around how you pause</h2>
               <p className="lead">
-                Switch between streamed guidance, written reflection, and timed breathwork.
+                Switch between guided sessions, quiet reflection, and paced breathwork.
               </p>
             </div>
 
@@ -120,7 +120,7 @@ export default function HomePage() {
         <section className="statement-band">
           <div className="container statement-band__inner">
             <p className="display-s statement-band__quote">
-              Private by default. Your notes, sessions, and audio tracks belong only to your account.
+              Private by default. Your notes, sessions, and recordings belong only to you.
             </p>
             <Link href="/signup" className="btn btn--hero btn--primary">
               Start your practice

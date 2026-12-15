@@ -97,7 +97,7 @@ export default function MeditatePage() {
         <div>
           <h1>Guided Meditation</h1>
           <p style={{ marginTop: "var(--space-2xs)" }}>
-            Stream a personalized script and synthesize spoken MP3 narration when you are ready.
+            Create a personalized meditation and listen with calming voice narration whenever you are ready.
           </p>
         </div>
       </div>

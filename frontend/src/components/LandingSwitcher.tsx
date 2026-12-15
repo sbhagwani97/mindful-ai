@@ -7,37 +7,37 @@ const MODES = [
   {
     id: "meditation",
     label: "Meditation",
-    heading: "Streamed scripts with MP3 voice narration",
+    heading: "Guided sessions with calming voice narration",
     summary:
-      "Describe how you feel and choose a duration. The meditation streams live word by word and saves with an on-demand voice track.",
+      "Share how you feel and choose a length. Your meditation unfolds live word by word, ready to read or listen to whenever you like.",
     points: [
-      "Tailored guided scripts with calm, natural prose pacing",
+      "Tailored guidance written in a calm, unhurried rhythm",
       "Six signature Mindful voices: Cedar, Claire, Solstice, Haven, Meadow, and Lumen",
-      "Authenticated audio replay and MP3 download inside your history",
+      "Replay or save your audio sessions directly from your history",
     ],
   },
   {
     id: "reflection",
     label: "Reflection",
-    heading: "Multi-turn journaling without noise",
+    heading: "Quiet journaling without the noise",
     summary:
-      "Write through a tangled thought across back-and-forth turns. Each thread stays searchable and organized by mood.",
+      "Work through a busy mind at your own pace. Every conversation stays private, searchable, and organized by mood.",
     points: [
-      "Contextual follow-up dialogue saved per session thread",
-      "Mood tagging with optional intensity tracking",
-      "Fast search and type filtering across every saved entry",
+      "Thoughtful follow-up conversations saved as you go",
+      "Mood check-ins with optional intensity tracking",
+      "Easy search and filtering across every past entry",
     ],
   },
   {
     id: "breathing",
     label: "Breathing",
-    heading: "Offline pacer with gentle transition chimes",
+    heading: "Paced breathing with gentle singing-bowl chimes",
     summary:
-      "Use Box 4-4-4-4, 4-7-8 Quiet, Coherent 5-5, or Double Inhale directly in the browser with no API call required.",
+      "Practice Box 4-4-4-4, 4-7-8 Quiet, Coherent 5-5, or Double Inhale instantly — no waiting, wherever you are.",
     points: [
-      "Synthesized Web Audio chime on phase changes",
-      "Keyboard Escape shortcut to pause at any moment",
-      "Optional session logging to your daily streak and insights",
+      "Soft singing-bowl chime guiding each breath transition",
+      "Press Escape to pause softly at any moment",
+      "Optional logging to your daily streak and insights",
     ],
   },
 ] as const;

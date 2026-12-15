@@ -18,7 +18,7 @@ export default function BreathePage() {
           <div>
             <h1>Breathing Timer</h1>
             <p style={{ marginTop: "var(--space-2xs)" }}>
-              Runs locally in your browser with optional singing-bowl transition chimes. Press Escape at any time to pause.
+              Settle into a steady rhythm with optional singing-bowl chimes. Press Escape at any time to pause.
             </p>
           </div>
 

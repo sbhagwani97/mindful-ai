@@ -342,7 +342,7 @@ export default function SettingsPage() {
                     Breathing transition chime
                   </div>
                   <div style={{ fontSize: "0.8125rem", color: "var(--color-muted)" }}>
-                    Play a quiet synthesized singing bowl tone between breath phases.
+                    Play a soft singing-bowl tone between breath phases.
                   </div>
                 </div>
                 <button

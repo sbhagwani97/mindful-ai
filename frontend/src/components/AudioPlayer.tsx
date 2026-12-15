@@ -148,7 +148,7 @@ export function AudioPlayer({
             <RefreshCw size={14} aria-hidden="true" />
             <span>
               {synthesizing
-                ? "Generating MP3..."
+                ? "Creating audio..."
                 : audioUrl
                   ? "Update voice"
                   : "Generate audio"}
@@ -222,10 +222,10 @@ export function AudioPlayer({
               className="btn btn--app"
               href={blobUrl}
               download={`mindful-meditation-${sessionId}.mp3`}
-              aria-label="Download meditation MP3"
+              aria-label="Download meditation audio"
             >
               <Download size={14} aria-hidden="true" />
-              <span>MP3</span>
+              <span>Save</span>
             </a>
           </div>
         </>

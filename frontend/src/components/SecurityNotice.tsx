@@ -10,11 +10,11 @@ export function SecurityNotice({ compact = false }: SecurityNoticeProps) {
     <div className="security-notice" role="note" aria-label="Password security notice">
       <ShieldCheck size={18} className="security-notice__icon" aria-hidden="true" />
       <div>
-        <div className="security-notice__title">Highest-standard password protection</div>
+        <div className="security-notice__title">Highest-standard password encryption</div>
         <p className="security-notice__body">
           {compact
-            ? "Protected with industry-leading, salted password encryption. Plaintext passwords are never stored."
-            : "Your password is protected with the highest industry-standard salted encryption before it is saved. Plaintext passwords are never stored or readable by anyone."}
+            ? "Your password is encrypted with the highest security standard and is never stored as readable text."
+            : "Your password is encrypted with the highest security standard before it is saved. Readable passwords are never stored or visible to anyone."}
         </p>
       </div>
     </div>
