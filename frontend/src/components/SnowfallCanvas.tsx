@@ -25,10 +25,10 @@ interface PuffParticle {
 }
 
 const NUM_BINS = 72;
-const MAX_SNOW_FRAC = 0.2;
+const MAX_SNOW_FRAC = 0.1;
 const CLEAR_THRESHOLD_FRAC = 0.05;
 const DEPOSIT_KERNEL = [0.1, 0.22, 0.36, 0.22, 0.1];
-const DEPOSIT_AMOUNT = 0.052;
+const DEPOSIT_AMOUNT = 0.014;
 const CLEAR_DURATION_MS = 450;
 
 export function SnowfallCanvas() {
@@ -78,8 +78,8 @@ export function SnowfallCanvas() {
 
     if (reduceMotion) {
       for (let i = 0; i < NUM_BINS; i += 1) {
-        const ridge = 0.058 + 0.008 * Math.sin(i * 0.24) + 0.004 * Math.cos(i * 0.55);
-        driftBins[i] = Math.min(MAX_SNOW_FRAC, Math.max(0.045, ridge));
+        const ridge = 0.056 + 0.005 * Math.sin(i * 0.24) + 0.003 * Math.cos(i * 0.55);
+        driftBins[i] = Math.min(MAX_SNOW_FRAC, Math.max(0.05, ridge));
       }
       canClearVisible = true;
       setCanClear(true);
@@ -89,7 +89,7 @@ export function SnowfallCanvas() {
       x: ((idx * 97 + 13) % 1000) / 1000,
       y: ((idx * 173 + 29) % 1000) / 1000,
       radius: 1.25 + (idx % 4) * 0.75,
-      speedY: 0.072 + (idx % 5) * 0.018,
+      speedY: 0.05 + (idx % 5) * 0.013,
       swayAmp: 8 + (idx % 4) * 5,
       swayFreq: 0.0005 + (idx % 3) * 0.0002,
       phase: idx * 0.7,
@@ -123,7 +123,7 @@ export function SnowfallCanvas() {
       }
       if (shouldShow) {
         const avgPx = avg * h;
-        const targetBottom = Math.round(Math.max(10, Math.min(avgPx * 0.42, 68)));
+        const targetBottom = Math.round(Math.max(10, Math.min(avgPx * 0.35, 34)));
         lastBtnBottomRef.current = targetBottom;
         if (clearBtnRef.current) {
           clearBtnRef.current.style.setProperty("--snow-btn-bottom", `${targetBottom}px`);
@@ -243,7 +243,7 @@ export function SnowfallCanvas() {
         }
         ctx.lineTo(w + 20, last.y);
         ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.25;
         ctx.stroke();
       }
     };
@@ -287,19 +287,19 @@ export function SnowfallCanvas() {
         }
       }
 
-      // Draw accumulated bottom snowdrift (strictly capped at <= 20% screen height)
+      // Draw accumulated bottom snowdrift (translucent, strictly capped at <= 10% screen height)
       const avgFrac = getAverageFrac();
       if (avgFrac > 0.0015) {
         // Subtle background ridge for layered winter depth
-        drawDriftLayer(w, h, 1.0, -14, "rgba(196, 218, 234, 0.34)");
+        drawDriftLayer(w, h, 1.0, -14, "rgba(196, 222, 238, 0.12)");
 
-        // Foreground luminous snowbank
+        // Translucent frosted snowbank so underlying cards & text stay legible
         const topY = h * (1 - MAX_SNOW_FRAC);
         const grad = ctx.createLinearGradient(0, topY, 0, h);
-        grad.addColorStop(0, "rgba(250, 252, 255, 0.94)");
-        grad.addColorStop(0.55, "rgba(229, 239, 248, 0.92)");
-        grad.addColorStop(1, "rgba(196, 214, 232, 0.96)");
-        drawDriftLayer(w, h, 0.94, 0, grad, "rgba(255, 255, 255, 0.85)");
+        grad.addColorStop(0, "rgba(244, 249, 255, 0.24)");
+        grad.addColorStop(0.55, "rgba(220, 236, 248, 0.18)");
+        grad.addColorStop(1, "rgba(192, 214, 232, 0.28)");
+        drawDriftLayer(w, h, 0.94, 0, grad, "rgba(248, 252, 255, 0.48)");
       }
 
       // Draw gentle clearing sparkles when snow is cleared
